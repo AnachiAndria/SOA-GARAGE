@@ -221,6 +221,66 @@ export default function Home() {
     };
   }, []);
 
+  useEffect(() => {
+    const stage = document.getElementById("contact-stage");
+    const panel = document.getElementById("contact");
+    if (!stage || !panel) return;
+
+    const updateDoors = () => {
+      const rect = stage.getBoundingClientRect();
+      const total = Math.max(1, stage.offsetHeight - window.innerHeight);
+      const progress = Math.min(
+        1,
+        Math.max(0, (-rect.top / total) * 1.5),
+      );
+      panel.style.setProperty("--door", progress.toString());
+    };
+
+    window.addEventListener("scroll", updateDoors, { passive: true });
+    window.addEventListener("resize", updateDoors);
+    updateDoors();
+    return () => {
+      window.removeEventListener("scroll", updateDoors);
+      window.removeEventListener("resize", updateDoors);
+    };
+  }, []);
+
+  const contactFace = (
+    <div className="door-content">
+      <div className="contact-top">
+        <span>Prendre contact</span>
+        <p>Un besoin, une question ou une révision à prévoir ?</p>
+      </div>
+      <h2>
+        Rendez-vous
+        <br />
+        <i>sur la route.</i>
+      </h2>
+      <div className="contact-actions">
+        <a href="tel:+261343058072">
+          <Phone size={16} />
+          034 30 580 72
+        </a>
+        <a href="tel:+261340872261">
+          <Phone size={16} />
+          034 08 722 61
+        </a>
+        <a href="mailto:contact.soa.garage@gmail.com">
+          <Mail size={16} />
+          contact.soa.garage@gmail.com
+        </a>
+        <a
+          href="https://www.facebook.com/p/Soa-garage-100064834398054/?locale=fr_FR"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <ExternalLink size={16} />
+          Facebook
+        </a>
+      </div>
+    </div>
+  );
+
   return (
     <>
       {showLoader && (
@@ -370,47 +430,18 @@ export default function Home() {
               <i>construit</i> sous le capot.
             </h2>
           </div>
-          <p>
-            Votre véhicule mérite mieux qu’une intervention rapide et
-            impersonnelle. Nous prenons le temps de faire les choses
-            correctement, avec des explications simples et un résultat qui se
-            ressent sur la route.
-          </p>
         </section>
 
-        <section id="contact" className="contact-scene">
-          <div className="contact-top">
-            <span>Prendre contact</span>
-            <p>Un besoin, une question ou une révision à prévoir ?</p>
-          </div>
-          <h2>
-            Rendez-vous
-            <br />
-            <i>sur la route.</i>
-          </h2>
-          <div className="contact-actions">
-            <a href="tel:+261343058072">
-              <Phone size={16} />
-              034 30 580 72
-            </a>
-            <a href="tel:+261340872261">
-              <Phone size={16} />
-              034 08 722 61
-            </a>
-            <a href="mailto:contact.soa.garage@gmail.com">
-              <Mail size={16} />
-              contact.soa.garage@gmail.com
-            </a>
-            <a
-              href="https://www.facebook.com/p/Soa-garage-100064834398054/?locale=fr_FR"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <ExternalLink size={16} />
-              Facebook
-            </a>
-          </div>
-        </section>
+        <div id="contact-stage" className="contact-stage">
+          <section id="contact" className="contact-scene">
+            <div className="door door-left">
+              <div className="door-face">{contactFace}</div>
+            </div>
+            <div className="door door-right" aria-hidden="true">
+              <div className="door-face">{contactFace}</div>
+            </div>
+          </section>
+        </div>
         <footer>
           <span>© 2026 Soa Garage</span>
           <span>Maintenance · Réparation · Vulcanisation · Lavage</span>
