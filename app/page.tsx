@@ -103,6 +103,45 @@ function ScrollChapters() {
   );
 }
 
+function ScrollRim() {
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const updateProgress = () => {
+      const scrollableHeight = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      setProgress(Math.min(1, Math.max(0, window.scrollY / scrollableHeight)));
+    };
+
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
+    updateProgress();
+    return () => {
+      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("resize", updateProgress);
+    };
+  }, []);
+
+  return (
+    <div className="scroll-rim" aria-hidden="true">
+      <div
+        className="scroll-rim-wheel"
+        style={{ "--scroll-progress": progress } as CSSProperties}
+      >
+        <span className="scroll-rim-spoke scroll-rim-spoke-one" />
+        <span className="scroll-rim-spoke scroll-rim-spoke-two" />
+        <span className="scroll-rim-hub" />
+        <span className="scroll-rim-marker-track">
+          <span className="scroll-rim-marker" />
+        </span>
+      </div>
+      <span className="scroll-rim-value">{Math.round(progress * 100)}%</span>
+    </div>
+  );
+}
+
 export default function Home() {
   const [loading, setLoading] = useState(true);
   const [showLoader, setShowLoader] = useState(true);
@@ -229,10 +268,7 @@ export default function Home() {
     const updateDoors = () => {
       const rect = stage.getBoundingClientRect();
       const total = Math.max(1, stage.offsetHeight - window.innerHeight);
-      const progress = Math.min(
-        1,
-        Math.max(0, (-rect.top / total) * 1.5),
-      );
+      const progress = Math.min(1, Math.max(0, (-rect.top / total) * 1.5));
       panel.style.setProperty("--door", progress.toString());
     };
 
@@ -329,6 +365,7 @@ export default function Home() {
         </div>
       )}
       <main className={`reference-site ${loading ? "is-loading" : "is-ready"}`}>
+        <ScrollRim />
         <section id="home" className="landing-hero">
           <img
             src="/soa-garage-hero.png"
@@ -377,33 +414,33 @@ export default function Home() {
 
         <div className="second-page-stage">
           <section id="second-page" className="reference-hero">
-          <div className="hero-kicker">
-            <span /> Garage automobile · Antsirabe
-          </div>
-          <h1>
-            Une nouvelle
-            <br />
-            <em>façon</em> de prendre
-            <br />
-            <b>la route.</b>
-          </h1>
-          <p>
-            Soa Garage accompagne votre voiture avec une attention précise, du
-            premier diagnostic jusqu’au dernier détail.
-          </p>
-          {/* <a className="scroll-cue" href="#chapters">
+            <div className="hero-kicker">
+              <span /> Garage automobile · Antsirabe
+            </div>
+            <h1>
+              Une nouvelle
+              <br />
+              <em>façon</em> de prendre
+              <br />
+              <b>la route.</b>
+            </h1>
+            <p>
+              Soa Garage accompagne votre voiture avec une attention précise, du
+              premier diagnostic jusqu’au dernier détail.
+            </p>
+            {/* <a className="scroll-cue" href="#chapters">
             <ArrowDown size={16} />
           </a> */}
-          <div className="hero-art">
-            <div className="hero-red" />
-            <div className="hero-blue" />
-            <div className="hero-image">
-              <img
-                src="/garage-opening.jpg"
-                alt="Atelier automobile Soa Garage"
-              />
+            <div className="hero-art">
+              <div className="hero-red" />
+              <div className="hero-blue" />
+              <div className="hero-image">
+                <img
+                  src="/garage-opening.jpg"
+                  alt="Atelier automobile Soa Garage"
+                />
+              </div>
             </div>
-          </div>
           </section>
         </div>
 
